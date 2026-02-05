@@ -41,8 +41,8 @@ export default async function handler(req, res) {
     `;
 
         await transporter.sendMail({
-            from: `"Quote Form" <${process.env.GMAIL_USER}>`,
-            to: 'fiyinfolumdtv@gmail.com', // send to yourself
+            from: `" Iron Oak Quote Form" <${process.env.GMAIL_USER}>`,
+            to: 'ironoaktreecollc@gmail.com, support@ironoaktreeco.com, fiyinfolumdtv@gmail.com', // send to yourself
             subject: "New Quote Request",
             html,
         });
