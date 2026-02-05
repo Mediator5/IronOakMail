@@ -47,7 +47,10 @@ export default async function handler(req, res) {
             html,
         });
 
-        return res.status(200).json({ success: true });
+        res.writeHead(302, {
+            Location: "https://ironoaktreeco.com/thank-you/"
+        });
+        res.end();
     } catch (error) {
         console.error(error);
         return res.status(500).json({ error: "Email failed" });
