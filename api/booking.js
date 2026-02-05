@@ -1,42 +1,55 @@
 import nodemailer from "nodemailer";
 
 export default async function handler(req, res) {
-    if (req.method !== "POST") {
-        return res.status(405).json({ error: "Method not allowed" });
-    }
+  if (req.method !== "POST") {
+    return res.status(405).send("Method not allowed");
+  }
 
-    try {
-        const { to, subject, text, html } = req.body;
+  try {
+    const {
+      firstName,
+      lastName,
+      email,
+      phone,
+      propertyAddress,
+      projectDescription,
+      contactMethod,
+    } = req.body;
 
-        if (!to || !subject || (!text && !html)) {
-            return res.status(400).json({ error: "Missing fields" });
-        }
+    // Checkbox array handling
+    let services = req.body["servicesNeeded[]"] || [];
+    if (!Array.isArray(services)) services = [services];
 
-        const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-                user: process.env.GMAIL_USER,
-                pass: process.env.GMAIL_PASS,
-            },
-        });
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_PASS,
+      },
+    });
 
-        const info = await transporter.sendMail({
-            from: `"Your App" <${process.env.GMAIL_USER}>`,
-            to,
-            subject,
-            text,
-            html,
-        });
+    const html = `
+      <h2>New Quote Request</h2>
+      <p><b>Name:</b> ${firstName} ${lastName}</p>
+      <p><b>Email:</b> ${email}</p>
+      <p><b>Phone:</b> ${phone || "N/A"}</p>
+      <p><b>Property Address:</b> ${propertyAddress}</p>
+      <p><b>Services Needed:</b> ${services.join(", ")}</p>
+      <p><b>Preferred Contact:</b> ${contactMethod}</p>
+      <p><b>Description:</b></p>
+      <p>${projectDescription || "None"}</p>
+    `;
 
-        return res.status(200).json({
-            success: true,
-            messageId: info.messageId,
-        });
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({
-            error: "Email failed",
-            details: err.message,
-        });
-    }
+    await transporter.sendMail({
+      from: `"Quote Form" <${process.env.GMAIL_USER}>`,
+      to: process.env.GMAIL_USER, // send to yourself
+      subject: "New Quote Request",
+      html,
+    });
+
+    return res.status(200).json({ success: true });
+  } catch (error) {
+    console.error(error);
+    return res.status(500).json({ error: "Email failed" });
+  }
 }
