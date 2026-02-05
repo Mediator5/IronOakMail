@@ -1,34 +1,34 @@
 import nodemailer from "nodemailer";
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") {
-    return res.status(405).send("Method not allowed");
-  }
+    if (req.method !== "POST") {
+        return res.status(405).send("Method not allowed");
+    }
 
-  try {
-    const {
-      firstName,
-      lastName,
-      email,
-      phone,
-      propertyAddress,
-      projectDescription,
-      contactMethod,
-    } = req.body;
+    try {
+        const {
+            firstName,
+            lastName,
+            email,
+            phone,
+            propertyAddress,
+            projectDescription,
+            contactMethod,
+        } = req.body;
 
-    // Checkbox array handling
-    let services = req.body["servicesNeeded[]"] || [];
-    if (!Array.isArray(services)) services = [services];
+        // Checkbox array handling
+        let services = req.body["servicesNeeded[]"] || [];
+        if (!Array.isArray(services)) services = [services];
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_PASS,
-      },
-    });
+        const transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: process.env.GMAIL_USER,
+                pass: process.env.GMAIL_PASS,
+            },
+        });
 
-    const html = `
+        const html = `
       <h2>New Quote Request</h2>
       <p><b>Name:</b> ${firstName} ${lastName}</p>
       <p><b>Email:</b> ${email}</p>
@@ -40,16 +40,16 @@ export default async function handler(req, res) {
       <p>${projectDescription || "None"}</p>
     `;
 
-    await transporter.sendMail({
-      from: `"Quote Form" <${process.env.GMAIL_USER}>`,
-      to: process.env.GMAIL_USER, // send to yourself
-      subject: "New Quote Request",
-      html,
-    });
+        await transporter.sendMail({
+            from: `"Quote Form" <${process.env.GMAIL_USER}>`,
+            to: 'fiyinfolumdtv@gmail.com', // send to yourself
+            subject: "New Quote Request",
+            html,
+        });
 
-    return res.status(200).json({ success: true });
-  } catch (error) {
-    console.error(error);
-    return res.status(500).json({ error: "Email failed" });
-  }
+        return res.status(200).json({ success: true });
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: "Email failed" });
+    }
 }
