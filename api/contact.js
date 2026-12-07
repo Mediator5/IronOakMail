@@ -38,7 +38,7 @@ export default async function handler(req, res) {
 
         await transporter.sendMail({
             from: `" Iron Oak Website Contact" <${process.env.GMAIL_USER}>`,
-            to: 'ironoaktreecollc@gmail.com, support@ironoaktreeco.com, fiyinfolumdtv@gmail.com',
+            to: 'ironoaktreecollc@gmail.com, support@ironoaktreeco.com',
             replyTo: contactEmail,
             subject: `New Contact Form — ${contactService}`,
             html,
