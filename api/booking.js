@@ -1,5 +1,15 @@
 import nodemailer from "nodemailer";
 
+// Escape user input before placing it in the email HTML.
+function esc(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+}
+
 export default async function handler(req, res) {
     if (req.method !== "POST") {
         return res.status(405).send("Method not allowed");
@@ -30,25 +40,25 @@ export default async function handler(req, res) {
 
         const html = `
       <h2>New Quote Request</h2>
-      <p><b>Name:</b> ${firstName} ${lastName}</p>
-      <p><b>Email:</b> ${email}</p>
-      <p><b>Phone:</b> ${phone || "N/A"}</p>
-      <p><b>Property Address:</b> ${propertyAddress}</p>
-      <p><b>Services Needed:</b> ${services.join(", ")}</p>
-      <p><b>Preferred Contact:</b> ${contactMethod}</p>
+      <p><b>Name:</b> ${esc(firstName)} ${esc(lastName)}</p>
+      <p><b>Email:</b> ${esc(email)}</p>
+      <p><b>Phone:</b> ${esc(phone || "N/A")}</p>
+      <p><b>Property Address:</b> ${esc(propertyAddress)}</p>
+      <p><b>Services Needed:</b> ${services.map(esc).join(", ")}</p>
+      <p><b>Preferred Contact:</b> ${esc(contactMethod)}</p>
       <p><b>Description:</b></p>
-      <p>${projectDescription || "None"}</p>
+      <p>${esc(projectDescription || "None")}</p>
     `;
 
         await transporter.sendMail({
             from: `" Iron Oak Quote Form" <${process.env.GMAIL_USER}>`,
-            to: 'ironoaktreecollc@gmail.com, support@ironoaktreeco.com', // send to yourself
+            to: "ironoaktreecollc@gmail.com, support@ironoaktreeco.com",
             subject: "New Quote Request",
             html,
         });
 
         res.writeHead(302, {
-            Location: "https://ironoaktreeco.com/thank-you/"
+            Location: "https://ironoaktreeco.com/thank-you/",
         });
         res.end();
     } catch (error) {
